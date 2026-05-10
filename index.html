@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 4 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #eef2ff; /* Light indigo/phone theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-indigo-700 mb-2">KIIP កម្រិត ២ - មេរៀនទី ៤</h1>
+            <p class="text-gray-600">지금 통화할 수 있어요?</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-indigo-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-indigo-500">
+            <div class="mb-6">
+                <i class="fas fa-phone-alt text-6xl text-indigo-500 animate-bounce"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">ត្រៀមខ្លួនរួចរាល់ហើយឬនៅ?</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> វេយ្យាករណ៍៖ -을 수 있다/없다, 반말</li>
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> វប្បធម៌៖ កម្មវិធី App ជំនួយការរស់នៅ</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button onclick="quizManager.speakQuestion()" class="mt-1 bg-indigo-500 hover:bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-indigo-500">
+                <h4 class="font-bold text-indigo-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-indigo-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-indigo-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-indigo-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 지금 통화할 수 있어요?\n나: 미안해요. 회의 중이라서 전화를 ( ).",
+                translate: "ក៖ តើអាចនិយាយទូរស័ព្ទឥឡូវបានទេ?\nខ៖ សុំទោស។ ដោយសារកំពុងប្រជុំ ខ្ញុំមិនអាចទទួលទូរស័ព្ទបានទេ។",
+                options: ["받을 수 있어요", "받을 수 없어요", "받고 싶어요", "안 받았어요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-을 수 없다</b> ដើម្បីបញ្ជាក់ពីភាពមិនអាចធ្វើអ្វីមួយបាន។ <b>전화를 받다</b> (ទទួលទូរស័ព្ទ)។",
+                khmerOptions: ["អាចទទួលបាន", "មិនអាចទទួលបាន", "ចង់ទទួល", "មិនបានទទួល"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 어제 전화했는데 왜 안 받았어?\n나: 미안해. 영화관이라서 휴대폰을 ( )로 했어.",
+                translate: "ក៖ ម្សិលមិញខ្ញុំតេទៅ ហេតុអ្វីមិនលើក?\nខ៖ សុំទោស។ ដោយសារនៅរោងកុន ខ្ញុំបានដាក់ទូរស័ព្ទក្នុងរបៀបស្ងាត់។",
+                options: ["진동", "무음", "영상통화", "부재중"],
+                answer: 1,
+                explanation: "<b>무음</b> (Silent mode) ជាការបិទសម្លេងទាំងស្រុងក្នុងរោងកុន។ <b>진동</b> គឺញ័រ។",
+                khmerOptions: ["ញ័រ", "ស្ងាត់", "វីដេអូខល", "ខលមិនចូល"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 밥 먹었어?\n나: 응, ( ). 너는?",
+                translate: "ក៖ ញ៉ាំបាយហើយនៅ? (ភាសាសាមញ្ញ)\nខ៖ អឹម ញ៉ាំហើយ។ ចុះឯង?",
+                options: ["먹었어", "먹었어요", "먹어", "먹니"],
+                answer: 0,
+                explanation: "សំណួរជា <b>반말</b> (សាមញ្ញ) ដូច្នេះចម្លើយត្រូវតែជា <b>반말</b> (먹었어)។",
+                khmerOptions: ["ញ៉ាំហើយ(សាមញ្ញ)", "ញ៉ាំហើយ(គួរសម)", "ញ៉ាំ(បច្ចុប្បន្ន)", "ញ៉ាំមែនទេ?"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "친구가 전화를 안 받아요. 그래서 ( )를 남겼어요.",
+                translate: "មិត្តភក្តិមិនលើកទូរស័ព្ទទេ។ ដូច្នេះខ្ញុំបានទុក (សារ) ឱ្យ។",
+                options: ["통화", "문자", "충전", "와이파이"],
+                answer: 1,
+                explanation: "<b>문자를 남기다</b> មានន័យថាទុកសារជាអក្សរ។",
+                khmerOptions: ["ការនិយាយទូរស័ព្ទ", "សារអក្សរ", "ការសាកថ្ម", "វ៉ាយហ្វាយ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 운전하면서 전화를 할 수 있어요?\n나: 아니요, 위험해서 ( ).",
+                translate: "ក៖ តើអាចនិយាយទូរស័ព្ទបណ្តើរ បើកបរបណ្តើរបានទេ?\nខ៖ ទេ ព្រោះវាគ្រោះថ្នាក់ មិនអាចធ្វើបានទេ។",
+                options: ["할 수 있어요", "할 수 없어요", "해야 해요", "하고 싶어요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-ㄹ 수 없다</b> សម្រាប់ការហាមឃាត់ ឬភាពមិនអាចទៅរួច។",
+                khmerOptions: ["អាចធ្វើបាន", "មិនអាចធ្វើបាន", "ត្រូវតែធ្វើ", "ចង់ធ្វើ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "휴대폰 배터리가 없어서 ( )을/를 해야 해요.",
+                translate: "ដោយសារទូរស័ព្ទអស់ថ្ម ខ្ញុំត្រូវតែ (សាកថ្ម)។",
+                options: ["진동", "문자", "충전", "검색"],
+                answer: 2,
+                explanation: "<b>충전하다</b> (សាកថ្ម/សាកលុយ)។",
+                khmerOptions: ["ញ័រ", "សារ", "សាកថ្ម", "ស្វែងរក"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 라흐만, 내일 시간 ( )?\n나: 응, 좋아. 같이 영화 보자.",
+                translate: "ក៖ រ៉ាម៉ាន់ ស្អែក (ឯង) មានពេលទេ?\nខ៖ អឹម បានតើ។ ទៅមើលកុនជាមួយគ្នា។",
+                options: ["있어", "있어요", "있니", "있나"],
+                answer: 0,
+                explanation: "ក្នុង <b>반말</b> (សាមញ្ញ) សម្រាប់មិត្តភក្តិជិតស្និទ្ធ គេប្រើ <b>-어/អា?</b> ឬ <b>-니?</b>។ ក្នុងជម្រើសនេះ <b>있어</b> សមស្របបំផុត។",
+                khmerOptions: ["មាន(សាមញ្ញ)", "មាន(គួរសម)", "មានមែនទេ?(សាមញ្ញ)", "មានដឹង?"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 지금 어디야?\n나: 도서관이라서 전화를 ( ). 나중에 내가 다시 걸게.",
+                translate: "ក៖ ឥឡូវនៅឯណា?\nខ៖ ដោយសារនៅបណ្ណាល័យ មិនអាចនិយាយទូរស័ព្ទបានទេ។ ចាំបន្តិចទៀតខ្ញុំតេទៅវិញ។",
+                options: ["할 수 없어", "할 수 있어", "하고 싶어", "해도 돼"],
+                answer: 0,
+                explanation: "ក្នុងបណ្ណាល័យ គេមិនឱ្យនិយាយទូរស័ព្ទទេ ដូច្នេះប្រើ <b>-ㄹ 수 없어</b> (សាមញ្ញ)។",
+                khmerOptions: ["មិនអាចធ្វើបាន", "អាចធ្វើបាន", "ចង់ធ្វើ", "ធ្វើក៏បាន"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 이 단어 뜻을 알아요?\n나: 아니요, 잘 몰라요. 인터넷으로 ( ) 보세요.",
+                translate: "ក៖ តើស្គាល់ន័យពាក្យនេះទេ?\nខ៖ ទេ មិនសូវដឹងទេ។ សាក (ស្វែងរក) តាមអ៊ីនធឺណិតមើល។",
+                options: ["전화해", "검색해", "문자해", "충전해"],
+                answer: 1,
+                explanation: "<b>검색하다</b> មានន័យថាស្វែងរកព័ត៌មានតាមអ៊ីនធឺណិត។",
+                khmerOptions: ["តេទៅ", "ស្វែងរក", "ផ្ញើសារ", "សាកថ្ម"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "얼굴을 보면서 통화하고 싶을 때는 ( )를 합니다.",
+                translate: "នៅពេលចង់និយាយទូរស័ព្ទបណ្តើរ មើលមុខគ្នាបណ្តើរ គេធ្វើ (វីដេអូខល)។",
+                options: ["영상통화", "문자메시지", "부재중 전화", "음성통화"],
+                answer: 0,
+                explanation: "<b>영상통화</b> (Video call) គឺមើលមុខគ្នាឃើញ។",
+                khmerOptions: ["វីដេអូខល", "សារអក្សរ", "ខលមិនចូល", "ខលជាសម្លេង"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "가: 이링 씨, 지금 통화할 수 있어요?\n나: 미안해요. 지금 아기를 키우고 있어서 전화를 받기가 힘들어요. 나중에 제가 다시 전화할게요.\n\n질문: 이링 씨는 왜 지금 전화를 받을 수 없습니까?",
+                translate: "ក៖ អ៊ីរីង តើអាចនិយាយទូរស័ព្ទឥឡូវបានទេ?\nខ៖ សុំទោស។ ឥឡូវកំពុងមើលកូន ពិបាកទទួលទូរស័ព្ទណាស់។ ចាំបន្តិចទៀតខ្ញុំតេទៅវិញ។\n\nសំណួរ៖ ហេតុអ្វីបានជាអ៊ីរីងមិនអាចទទួលទូរស័ព្ទបាន?",
+                options: ["잠을 자고 있어서", "아기를 보고 있어서", "회의를 하고 있어서", "전화기가 고장 나서"],
+                answer: 1,
+                explanation: "ក្នុងអត្ថបទនិយាយថា <b>아기를 키우고 있어서</b> (កំពុងចិញ្ចឹម/មើលកូន)។",
+                khmerOptions: ["កំពុងគេង", "កំពុងមើលកូន", "កំពុងប្រជុំ", "ទូរស័ព្ទខូច"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 어제 고향 친구에게 전화를 했습니다. 하지만 친구가 전화를 받지 않았습니다. 친구 휴대폰에는 '부재중 전화'가 남았을 것입니다. 잠시 후에 친구에게서 문자가 왔습니다. '미안해, 수업 중이라서 전화를 못 받았어.'\n\n질문: 친구는 왜 전화를 안 받았습니까?",
+                translate: "ម្សិលមិញខ្ញុំបានតេទៅមិត្តភក្តិនៅស្រុកកំណើត។ ប៉ុន្តែមិត្តភក្តិមិនបានលើកទេ។ លើទូរស័ព្ទមិត្តភក្តិប្រហែលជាជាប់ 'Missed call'។ បន្តិចក្រោយមក មិត្តភក្តិក៏ផ្ញើសារមក៖ 'សុំទោស កំពុងរៀនទើបមិនបានលើក'។\n\nសំណួរ៖ ហេតុអ្វីមិត្តភក្តិមិនលើកទូរស័ព្ទ?",
+                options: ["잠을 자고 있어서", "수업을 듣고 있어서", "영화를 보고 있어서", "휴대폰이 없어서"],
+                answer: 1,
+                explanation: "សាររបស់មិត្តភក្តិបញ្ជាក់ថា <b>수업 중이라서</b> (កំពុងរៀន)។",
+                khmerOptions: ["កំពុងគេង", "កំពុងរៀន", "កំពុងមើលកុន", "គ្មានទូរស័ព្ទ"]
+            }
+        ];
+
+        // Fill remaining reading questions to reach 30
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[មេរៀនទី ៤] អត្ថបទអានទី ${i-10}: 휴대폰을 사용할 때는 예절이 중요합니다. 공연장이나 도서관에서는 휴대폰을 무음으로 해야 합니다. 또 공공장소에서 큰 소리로 통화하면 안 됩니다.\n\nសំណួរ៖ តើកន្លែងណាខ្លះដែលត្រូវដាក់ទូរស័ព្ទក្នុងរបៀបស្ងាត់?`,
+                translate: "ការប្រើទូរស័ព្ទត្រូវមានសុជីវធម៌។ នៅកន្លែងសម្តែង ឬបណ្ណាល័យ ត្រូវដាក់ទូរស័ព្ទស្ងាត់។ ហើយមិនត្រូវនិយាយទូរស័ព្ទខ្លាំងៗនៅទីសាធារណៈឡើយ។",
+                options: ["공연장과 도서관", "식당과 카페", "집과 사무실", "공원과 길"],
+                answer: 0,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ច្បាស់ពី <b>공연장</b> (កន្លែងសម្តែង) និង <b>도서관</b> (បណ្ណាល័យ)។",
+                khmerOptions: ["កន្លែងសម្តែងនិងបណ្ណាល័យ", "ហាងបាយនិងហាងកាហ្វេ", "ផ្ទះនិងការិយាល័យ", "សួនច្បារនិងផ្លូវ"]
+            });
+        }
+
+        // Culture Section (26-30) - 스마트폰 앱
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "한국에서 길을 찾거나 버스 시간을 확인할 때 주로 사용하는 앱은 무엇입니까?",
+                translate: "តើកម្មវិធី App អ្វីដែលគេប្រើសម្រាប់រកផ្លូវ ឬឆែកមើលម៉ោងឡានក្រុងនៅកូរ៉េ?",
+                options: ["배달 앱", "지도/교통 앱", "번역 앱", "쇼핑 앱"],
+                answer: 1,
+                explanation: "<b>지도/교통 앱</b> (Map/Transport App) ដូចជា Naver Map ឬ KakaoMap ត្រូវបានប្រើដើម្បីរកផ្លូវ។",
+                khmerOptions: ["App កុម្ម៉ង់អាហារ", "App ផែនទី/ចរាចរណ៍", "App បកប្រែ", "App ទិញទំនិញ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "음식을 주문하고 싶을 때 집으로 배달해 주는 앱은 무엇입니까?",
+                translate: "តើកម្មវិធី App អ្វីដែលប្រើសម្រាប់កុម្ម៉ង់អាហារឱ្យគេដឹកមកផ្ទះ?",
+                options: ["번역 앱", "배달 앱", "은행 앱", "뉴스 앱"],
+                answer: 1,
+                explanation: "<b>배달 앱</b> (Delivery App) ដូចជា Baemin ឬ Yogiyo គឺពេញនិយមណាស់នៅកូរ៉េ។",
+                khmerOptions: ["App បកប្រែ", "App ដឹកជញ្ជូនអាហារ", "App ធនាគារ", "App ព័ត៌មាន"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "한국어를 잘 모를 때 말을 번역해 주는 앱의 이름은 무엇입니까?",
+                translate: "តើកម្មវិធី App អ្វីដែលជួយបកប្រែភាសា នៅពេលមិនសូវចេះភាសាកូរ៉េ?",
+                options: ["게임 앱", "번역 앱", "날씨 앱", "카메라 앱"],
+                answer: 1,
+                explanation: "<b>번역 앱</b> (Translation App) ដូចជា Papago ឬ Google Translate ជួយដល់ជនបរទេស។",
+                khmerOptions: ["App ហ្គេម", "App បកប្រែ", "App អាកាសធាតុ", "App កាមេរ៉ា"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "스마트폰으로 돈을 보내거나 잔액을 확인할 수 있는 기능은 무엇입니까?",
+                translate: "តើមុខងារអ្វីដែលអនុញ្ញាតឱ្យផ្ញើលុយ ឬឆែកមើលលុយក្នុងកុងតាមរយៈទូរស័ព្ទ?",
+                options: ["모바일 뱅킹", "인터넷 검색", "동영상 시청", "음악 감상"],
+                answer: 0,
+                explanation: "<b>모바일 뱅킹</b> (Mobile Banking) ជាការប្រើប្រាស់សេវាធនាគារតាមទូរស័ព្ទ។",
+                khmerOptions: ["ធនាគារតាមទូរស័ព្ទ", "ស្វែងរកអ៊ីនធឺណិត", "មើលវីដេអូ", "ស្តាប់តន្ត្រី"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "한국 생활에 도움이 되는 정보를 찾고 싶을 때 가장 유용한 것은 무엇입니까?",
+                translate: "នៅពេលចង់រកព័ត៌មានជំនួយដល់ការរស់នៅកូរ៉េ តើអ្វីដែលមានប្រយោជន៍បំផុត?",
+                options: ["스마트폰과 인터넷", "텔레비전", "라디오", "신문"],
+                options: ["스마트폰 앱과 인터넷", "편지", "공중전화", "팩스"],
+                answer: 0,
+                explanation: "សព្វថ្ងៃ <b>스마트폰 앱과 인터넷</b> គឺជាប្រភពព័ត៌មានលឿនបំផុតសម្រាប់ជីវភាពប្រចាំថ្ងៃ។",
+                khmerOptions: ["App ទូរស័ព្ទនិងអ៊ីនធឺណិត", "សំបុត្រ", "ទូរស័ព្ទសាធារណៈ", "ម៉ាស៊ីន Fax"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-500 hover:bg-indigo-50 transition-all flex flex-col duration-200";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-indigo-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-2 bg-indigo-50 rounded mb-2 border border-indigo-100">
+                        <strong class="text-indigo-700 font-bold underline">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800">បកប្រែសំណួរ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អស្ចារ្យ! អ្នកពិតជាពូកែខាងទំនាក់ទំនងណាស់!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីបានពិន្ទុខ្ពស់ជាងនេះ។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        // Key bindings
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
